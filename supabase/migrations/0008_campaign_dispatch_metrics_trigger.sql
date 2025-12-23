@@ -12,6 +12,11 @@ alter table if exists public.campaigns
 alter table if exists public.campaigns
   add column if not exists last_sent_at timestamptz null;
 
+-- campaign_contacts precisa de sending_at (usado para métricas e claim/sending).
+-- Observação: este campo também é reforçado/ indexado em migrations posteriores.
+alter table if exists public.campaign_contacts
+  add column if not exists sending_at timestamptz null;
+
 -- Function: update metrics on row updates
 create or replace function public.update_campaign_dispatch_metrics()
 returns trigger
