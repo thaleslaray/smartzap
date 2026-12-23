@@ -779,6 +779,7 @@ export const useSettingsController = () => {
     // Webhook info
     webhookUrl: webhookQuery.data?.webhookUrl,
     webhookToken: webhookQuery.data?.webhookToken,
+    webhookSignatureVerification: webhookQuery.data?.signatureVerification,
     webhookStats: webhookQuery.data?.stats,
     // Meta webhook subscription (messages)
     webhookSubscription: webhookSubscriptionQuery.data,

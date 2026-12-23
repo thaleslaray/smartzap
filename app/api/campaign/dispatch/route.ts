@@ -12,6 +12,9 @@ import { fetchWithTimeout, safeJson } from '@/lib/server-http'
 
 import { CampaignStatus, ContactStatus } from '@/types'
 import { unauthorizedResponse, verifyApiKey } from '@/lib/auth'
+import { validateSession } from '@/lib/user-auth'
+import { verifyQstashSignature } from '@/lib/qstash-auth'
+import { internalAuthHeaders, isInternalRequest } from '@/lib/internal-auth'
 import { createHash } from 'crypto'
 
 interface DispatchContact {
@@ -176,11 +179,12 @@ async function fetchSingleTemplateFromMeta(params: {
 export async function POST(request: NextRequest) {
   const bodyText = await request.text()
   const signature = request.headers.get('upstash-signature')
-  const cookieHeader = request.headers.get('cookie') || ''
-  const hasSession = cookieHeader.includes('smartzap_session=')
-
-  // Auth: QStash requests têm signature header, requests manuais usam session ou API key
-  if (!signature && !hasSession) {
+  // Auth: assinatura do QStash verificada, chamada interna, sessão válida ou API key
+  const authorized =
+    isInternalRequest(request) ||
+    (await verifyQstashSignature(signature, bodyText)) ||
+    (await validateSession())
+  if (!authorized) {
     const authResult = await verifyApiKey(request)
     if (!authResult.valid) {
       return unauthorizedResponse(authResult.error)
@@ -1012,7 +1016,7 @@ export async function POST(request: NextRequest) {
 
       const response = await fetchWithTimeout(`${baseUrl}/api/campaign/workflow`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...internalAuthHeaders() },
         body: JSON.stringify(workflowPayload),
         timeoutMs: 30000,
       })

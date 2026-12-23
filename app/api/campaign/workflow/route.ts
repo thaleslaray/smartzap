@@ -15,6 +15,8 @@ import { maybeAutoSuppressByFailure } from '@/lib/auto-suppression'
 import { createCampaignProgressBroadcaster, broadcastCampaignPhase } from '@/lib/realtime-broadcast-server'
 import { createHash } from 'crypto'
 import { getWhatsAppCredentials } from '@/lib/whatsapp-credentials'
+import { verifyQstashSignature } from '@/lib/qstash-auth'
+import { isInternalRequest } from '@/lib/internal-auth'
 import { fetchWithTimeout, safeJson } from '@/lib/server-http'
 
 function hashConfig(input: unknown): string {
@@ -2607,6 +2609,11 @@ export async function POST(request: Request) {
     request.headers.get('upstash-signature') ||
     request.headers.get('Upstash-Signature') ||
     null
+  // O serve() só confere a assinatura se as chaves estiverem no ambiente; aqui é sempre.
+  if (!isInternalRequest(request) && !(await verifyQstashSignature(signature, await request.clone().text()))) {
+    return Response.json({ error: 'Assinatura do QStash ausente ou inválida' }, { status: 401 })
+  }
+
   const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || ''
   const proto = request.headers.get('x-forwarded-proto') || 'https'
   const isLoopback =

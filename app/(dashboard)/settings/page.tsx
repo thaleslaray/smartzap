@@ -64,6 +64,7 @@ export default function SettingsPage() {
             onRefreshLimits={controller.refreshLimits}
             webhookUrl={controller.webhookUrl}
             webhookToken={controller.webhookToken}
+            webhookSignatureVerification={controller.webhookSignatureVerification}
             webhookStats={controller.webhookStats}
             webhookSubscription={controller.webhookSubscription}
             webhookSubscriptionLoading={controller.webhookSubscriptionLoading}

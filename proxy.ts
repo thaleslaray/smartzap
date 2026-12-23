@@ -7,28 +7,28 @@ import {
     unauthorizedResponse,
     forbiddenResponse
 } from '@/lib/auth'
+import { isSessionTokenValid } from '@/lib/user-auth'
 
 export const config = {
     matcher: [
         // Match all pages except static files and _next
         // Includes: .json (manifest.json), .js (sw.js), common images/audio, and Next.js internals
         '/((?!_next/static|_next/image|favicon.ico|manifest\\.json|sw\\.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp3|wav|ogg|m4a|yaml|yml)$).*)',
+        // APIs com segmento dinâmico terminado em extensão (ex.: /api/contacts/x.png) também passam aqui.
+        '/api/:path*',
+        // Server actions podem ser chamadas por qualquer caminho de página.
+        { source: '/:path*', has: [{ type: 'header', key: 'next-action' }] },
     ],
 }
 
 // Routes that don't require user authentication
 const PUBLIC_PAGES = ['/login', '/install', '/debug-auth', '/f', '/atendimento', '/docs']
-// Rotas que NÃO precisam de autenticação
-// CUIDADO: adicionar rotas aqui expõe elas publicamente!
-const PUBLIC_API_ROUTES = [
-    '/api/auth',              // Login/logout/status
-    '/api/webhook',           // Meta WhatsApp webhooks (usa HMAC)
-    '/api/health',            // Health checks
-    '/api/system',            // Info básica do sistema
-    '/api/installer',         // Setup inicial (protegido separadamente após install)
-    '/api/campaign/workflow', // Chamado internamente pelo QStash
-    '/api/public',            // Rotas explicitamente públicas (lead forms, etc)
-]
+// As rotas de API públicas ficam em lib/auth.ts (PUBLIC_ENDPOINTS).
+
+function isPublicPage(pathname: string): boolean {
+    // Por segmento: '/f' não pode liberar '/flows' nem '/forms'.
+    return PUBLIC_PAGES.some(page => pathname === page || pathname.startsWith(`${page}/`))
+}
 
 export async function proxy(request: NextRequest) {
     const pathname = request.nextUrl.pathname
@@ -36,6 +36,8 @@ export async function proxy(request: NextRequest) {
     // Session cookie can exist even when SETUP_COMPLETE env isn't set (dev/local).
     // If the user has a valid session, we should not force them back into the setup wizard.
     const sessionCookie = request.cookies.get('smartzap_session')
+    // Cookie presente não basta: o token precisa existir no banco.
+    const hasSession = () => isSessionTokenValid(sessionCookie?.value)
 
     // Handle OPTIONS requests for CORS preflight.
     // Alguns scripts (ex.: Vercel feedback/toolbar) disparam OPTIONS/HEAD mesmo em páginas.
@@ -77,7 +79,7 @@ export async function proxy(request: NextRequest) {
     if (shouldLockInstaller && (isInstallerPage || isInstallerApi)) {
         // Para páginas: exige sessão (login)
         if (isInstallerPage) {
-            if (!sessionCookie?.value) {
+            if (!(await hasSession())) {
                 const loginUrl = new URL('/login', request.url)
                 loginUrl.searchParams.set('reason', 'installer_locked')
                 loginUrl.searchParams.set('redirect', pathname)
@@ -87,7 +89,7 @@ export async function proxy(request: NextRequest) {
 
         // Para APIs: permite sessão OU admin key
         if (isInstallerApi) {
-            if (sessionCookie?.value) {
+            if (await hasSession()) {
                 return NextResponse.next()
             }
 
@@ -121,12 +123,6 @@ export async function proxy(request: NextRequest) {
     // API Routes - Use API Key authentication
     // ==========================================================================
     if (pathname.startsWith('/api/')) {
-        // Auth endpoints are always public
-        if (PUBLIC_API_ROUTES.some(route => pathname.startsWith(route))) {
-            return NextResponse.next()
-        }
-
-        // Public endpoints don't require authentication
         if (isPublicEndpoint(pathname)) {
             return NextResponse.next()
         }
@@ -145,8 +141,7 @@ export async function proxy(request: NextRequest) {
         }
 
         // Check for user session cookie (for browser API calls)
-        if (sessionCookie?.value) {
-            // Session exists, allow request (validation happens in API route)
+        if (await hasSession()) {
             return NextResponse.next()
         }
 
@@ -164,18 +159,17 @@ export async function proxy(request: NextRequest) {
     // Page Routes - Use Session Cookie authentication
     // ==========================================================================
 
-    // Public pages don't require authentication
-    if (PUBLIC_PAGES.some(page => pathname.startsWith(page))) {
+    // Páginas públicas só valem para leitura: POST em página é server action.
+    const isRead = request.method === 'GET' || request.method === 'HEAD'
+    if (isRead && !request.headers.has('next-action') && isPublicPage(pathname)) {
         return NextResponse.next()
     }
 
-    // No session cookie - redirect to login
-    if (!sessionCookie?.value) {
+    if (!(await hasSession())) {
         const loginUrl = new URL('/login', request.url)
         loginUrl.searchParams.set('redirect', pathname)
         return NextResponse.redirect(loginUrl)
     }
 
-    // Session cookie exists - allow access (validation happens in layout)
     return NextResponse.next()
 }

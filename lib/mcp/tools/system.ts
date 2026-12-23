@@ -18,7 +18,9 @@ export function registerSystemTools(server: McpServer) {
       inputSchema: {},
     },
     async () => {
-      const res = await fetch(`${baseUrl()}/api/health`)
+      const res = await fetch(`${baseUrl()}/api/health`, {
+        headers: { 'x-api-key': apiKey() },
+      })
       const body = await res.json().catch(() => ({}))
       return ok(body)
     }

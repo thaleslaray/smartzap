@@ -15,6 +15,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { settingsDb } from '@/lib/supabase-db'
+import { checkMetaSignature } from '@/lib/meta-webhook-auth'
 import {
   decryptRequest,
   encryptResponse,
@@ -31,7 +32,17 @@ const PUBLIC_KEY_SETTING = 'whatsapp_flow_public_key'
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json()
+    const rawBody = await request.text()
+    const signature = await checkMetaSignature(request.headers.get('x-hub-signature-256'), rawBody)
+    // Sem App Secret a criptografia do payload é a única barreira (ver README).
+    if (signature === 'invalid') {
+      // 432 é o código que a Meta define para assinatura inválida em Flows.
+      return NextResponse.json({ error: 'Assinatura invalida' }, { status: 432 })
+    }
+    if (signature === 'unavailable') {
+      return NextResponse.json({ error: 'Erro interno' }, { status: 500 })
+    }
+    const body = JSON.parse(rawBody)
     console.log('[flow-endpoint] 📥 POST received at', new Date().toISOString())
 
     // Valida campos obrigatorios

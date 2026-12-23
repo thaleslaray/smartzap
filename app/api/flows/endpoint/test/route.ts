@@ -1,6 +1,7 @@
 import crypto from 'crypto'
 import { NextResponse } from 'next/server'
 import { settingsDb } from '@/lib/supabase-db'
+import { signLikeMeta } from '@/lib/meta-webhook-auth'
 
 const ENDPOINT_URL_SETTING = 'whatsapp_flow_endpoint_url'
 const PUBLIC_KEY_SETTING = 'whatsapp_flow_public_key'
@@ -54,14 +55,16 @@ export async function GET() {
   // #region agent log
   // #endregion agent log
 
+  const requestBody = JSON.stringify({
+    encrypted_flow_data: encryptedFlowData,
+    encrypted_aes_key: encryptedAesKey,
+    initial_vector: initialVector,
+  })
+
   const res = await fetch(endpointUrl, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      encrypted_flow_data: encryptedFlowData,
-      encrypted_aes_key: encryptedAesKey,
-      initial_vector: initialVector,
-    }),
+    headers: { 'Content-Type': 'application/json', ...(await signLikeMeta(requestBody)) },
+    body: requestBody,
   })
 
   const text = await res.text()
