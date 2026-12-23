@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img">
+<title>SmartZap: fluxo de envio e resposta</title>
+<style>text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;text-anchor:middle}.fundo{fill:#ffffff}.b{fill:#f6f8fa;stroke:#1f883d;stroke-width:2}.t{fill:#1f2328;font-size:17px;font-weight:600}.s{fill:#57606a;font-size:13px}.l{stroke:#57606a;stroke-width:2;fill:none;marker-end:url(#p)}.p{fill:#57606a}.r{fill:#57606a;font-size:12px}@media (prefers-color-scheme: dark){.fundo{fill:#0d1117}.b{fill:#161b22;stroke:#3fb950}.t{fill:#e6edf3}.s,.r{fill:#9da7b3}.l{stroke:#9da7b3}.p{fill:#9da7b3}}</style>
+<defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="p" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="fundo" width="760" height="300" rx="14"/>
+<rect class="b" x="20" y="40" width="160" height="74" rx="12"/><text class="t" x="100.0" y="72">Você</text><text class="s" x="100.0" y="94">painel no navegador</text>
+<rect class="b" x="300" y="40" width="160" height="74" rx="12"/><text class="t" x="380.0" y="72">SmartZap</text><text class="s" x="380.0" y="94">na sua Vercel</text>
+<rect class="b" x="580" y="40" width="160" height="74" rx="12"/><text class="t" x="660.0" y="72">QStash</text><text class="s" x="660.0" y="94">fila de envio</text>
+<rect class="b" x="20" y="200" width="160" height="74" rx="12"/><text class="t" x="100.0" y="232">Supabase</text><text class="s" x="100.0" y="254">contatos e conversas</text>
+<rect class="b" x="300" y="200" width="160" height="74" rx="12"/><text class="t" x="380.0" y="232">WhatsApp</text><text class="s" x="380.0" y="254">API oficial da Meta</text>
+<rect class="b" x="580" y="200" width="160" height="74" rx="12"/><text class="t" x="660.0" y="232">Contato</text><text class="s" x="660.0" y="254">recebe e responde</text>
+<path class="l" d="M180 77H296"/><text class="r" x="238" y="68">login</text>
+<path class="l" d="M460 65H576"/><text class="r" x="519" y="56">campanha</text>
+<path class="l" d="M576 91H464"/><text class="r" x="520" y="108">lotes assinados</text>
+<path class="l" d="M300 105L150 196"/><text class="r" x="190" y="145">guarda</text>
+<path class="l" d="M365 114V196"/><text class="r" x="338" y="160">envia</text>
+<path class="l" d="M400 200V118"/><text class="r" x="462" y="160">respostas</text>
+<path class="l" d="M460 225H576"/><path class="l" d="M580 250H464"/>
+</svg>

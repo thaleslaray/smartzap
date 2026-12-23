@@ -218,11 +218,9 @@ describe('auth', () => {
   describe('isPublicEndpoint', () => {
     it('deve identificar endpoints publicos conhecidos', () => {
       expect(isPublicEndpoint('/api/webhook')).toBe(true)
-      expect(isPublicEndpoint('/api/health')).toBe(true)
-      expect(isPublicEndpoint('/api/system')).toBe(true)
-      expect(isPublicEndpoint('/api/flows')).toBe(true)
-      expect(isPublicEndpoint('/api/flow-engine')).toBe(true)
+      expect(isPublicEndpoint('/api/flows/endpoint')).toBe(true)
       expect(isPublicEndpoint('/api/campaign/dispatch')).toBe(true)
+      expect(isPublicEndpoint('/api/campaign/workflow')).toBe(true)
     })
 
     it('deve rejeitar endpoints protegidos', () => {
@@ -232,9 +230,19 @@ describe('auth', () => {
       expect(isPublicEndpoint('/api/settings/credentials')).toBe(false)
     })
 
-    it('deve reconhecer sub-paths de endpoints publicos', () => {
-      expect(isPublicEndpoint('/api/webhook/validate')).toBe(true)
-      expect(isPublicEndpoint('/api/flows/send')).toBe(true)
+    it('nao libera sub-paths nem prefixos parecidos', () => {
+      for (const path of [
+        '/api/webhook/info', '/api/webhook/validate', '/api/flows', '/api/flows/send',
+        '/api/flows/endpoint/keys', '/api/flows/endpoint/test', '/api/flow-engine',
+        '/api/system', '/api/health', '/api/auth/setup', '/api/webhookx',
+      ]) {
+        expect(isPublicEndpoint(path), path).toBe(false)
+      }
+    })
+
+    it('libera os grupos publicos', () => {
+      expect(isPublicEndpoint('/api/public/lead-forms/x')).toBe(true)
+      expect(isPublicEndpoint('/api/installer/run')).toBe(true)
     })
   })
 
@@ -308,7 +316,7 @@ describe('auth', () => {
 
     it('PUBLIC_ENDPOINTS deve conter pelo menos os endpoints documentados', () => {
       expect(PUBLIC_ENDPOINTS).toContain('/api/webhook')
-      expect(PUBLIC_ENDPOINTS).toContain('/api/health')
+      expect(PUBLIC_ENDPOINTS).not.toContain('/api/health')
       expect(PUBLIC_ENDPOINTS.length).toBeGreaterThanOrEqual(4)
     })
 

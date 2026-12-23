@@ -32,6 +32,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onRefreshLimits,
   webhookUrl,
   webhookToken,
+  webhookSignatureVerification,
   webhookStats,
   webhookSubscription,
   webhookSubscriptionLoading,
@@ -166,6 +167,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <WebhookConfigSection
             webhookUrl={webhookUrl}
             webhookToken={webhookToken}
+            signatureVerification={webhookSignatureVerification}
             webhookStats={webhookStats}
             webhookPath={webhookPath}
             webhookSubscription={webhookSubscription}

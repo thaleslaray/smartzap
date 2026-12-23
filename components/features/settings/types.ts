@@ -165,6 +165,7 @@ export interface SettingsViewProps {
   // Webhook
   webhookUrl?: string;
   webhookToken?: string;
+  webhookSignatureVerification?: boolean;
   webhookStats?: WebhookStats | null;
   webhookSubscription?: WebhookSubscription;
   webhookSubscriptionLoading?: boolean;

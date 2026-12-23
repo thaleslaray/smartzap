@@ -45,8 +45,8 @@ describe('phone-formatter (edge cases)', () => {
     })
 
     it('deve aceitar numero apenas com digitos (13 digitos BR)', () => {
-      const result = normalizePhoneNumber('5521999887766')
-      expect(result).toBe('+5521999887766')
+      const result = normalizePhoneNumber('5521900000000')
+      expect(result).toBe('+5521900000000')
     })
 
     it('deve lidar com numero curto graciosamente', () => {
@@ -94,7 +94,7 @@ describe('phone-formatter (edge cases)', () => {
     })
 
     it('deve validar numero celular BR completo com +55', () => {
-      const result = validatePhoneNumber('+5521999887766')
+      const result = validatePhoneNumber('+5521900000000')
       expect(result.isValid).toBe(true)
       expect(result.metadata?.countryCallingCode).toBe('55')
       expect(result.metadata?.country).toBe('BR')
@@ -113,7 +113,7 @@ describe('phone-formatter (edge cases)', () => {
 
     it('deve rejeitar numero com digitos a mais', () => {
       // Numero BR nao pode ter mais de 13 digitos (55 + DDD + 9 digitos)
-      const result = validatePhoneNumber('+55219998877660000')
+      const result = validatePhoneNumber('+55219000000000000')
       expect(result.isValid).toBe(false)
     })
 

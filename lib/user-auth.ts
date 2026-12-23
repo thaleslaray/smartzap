@@ -485,8 +485,18 @@ async function createSession(): Promise<void> {
 export async function validateSession(): Promise<boolean> {
   try {
     const cookieStore = await cookies()
-    const sessionToken = cookieStore.get(SESSION_COOKIE_NAME)?.value
+    return await isSessionTokenValid(cookieStore.get(SESSION_COOKIE_NAME)?.value)
+  } catch {
+    return false
+  }
+}
 
+/**
+ * Confere se o token existe e não expirou no banco.
+ * Não depende de `cookies()`, por isso também serve ao proxy. Nega em caso de erro.
+ */
+export async function isSessionTokenValid(sessionToken: string | undefined | null): Promise<boolean> {
+  try {
     if (!sessionToken) return false
 
     const now = new Date()

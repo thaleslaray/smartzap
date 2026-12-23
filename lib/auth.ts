@@ -33,14 +33,24 @@ export const ADMIN_ENDPOINTS = [
   '/api/vercel/info',
 ]
 
-// Public endpoints that don't require authentication
+// Rotas que o proxy deixa passar sem sessão nem chave. Comparação exata:
+// cada uma precisa ter a própria verificação (ou não expor nada).
+// CUIDADO: adicionar rotas aqui expõe elas publicamente.
 export const PUBLIC_ENDPOINTS = [
-  '/api/webhook',        // Meta webhook verification
-  '/api/health',         // Health check
-  '/api/system',         // System status (public info only)
-  '/api/flows',          // Workflow management (internal dashboard)
-  '/api/flow-engine',    // Workflow execution engine (internal)
-  '/api/campaign/dispatch', // QStash dispatch webhook (signature verified)
+  '/api/auth/login',
+  '/api/auth/logout',
+  '/api/auth/status',
+  '/api/webhook',                          // Meta: verify token (GET) e assinatura (POST)
+  '/api/webhook/reconcile-status-events',  // QStash: confere a chave da API na própria rota
+  '/api/flows/endpoint',                   // Meta Flows: payload criptografado e assinatura
+  '/api/campaign/dispatch',                // QStash, sessão ou chave: confere na própria rota
+  '/api/campaign/workflow',                // QStash: confere a assinatura na própria rota
+]
+
+// Grupos inteiros públicos.
+export const PUBLIC_ENDPOINT_PREFIXES = [
+  '/api/public/',     // formulários de captação
+  '/api/installer/',  // instalação inicial (o proxy bloqueia depois de instalado)
 ]
 
 // ============================================================================
@@ -102,7 +112,9 @@ export function isAdminEndpoint(pathname: string): boolean {
  * Check if request is for a public endpoint
  */
 export function isPublicEndpoint(pathname: string): boolean {
-  return PUBLIC_ENDPOINTS.some(endpoint => pathname.startsWith(endpoint))
+  const path = pathname.replace(/\/+$/, '')
+  return PUBLIC_ENDPOINTS.includes(path) ||
+    PUBLIC_ENDPOINT_PREFIXES.some(prefix => path.startsWith(prefix))
 }
 
 /**

@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createHmac, timingSafeEqual } from 'node:crypto'
 
 export const dynamic = 'force-dynamic' // Prevent caching of verification requests
 export const runtime = 'nodejs'
@@ -49,6 +48,7 @@ async function getWhatsAppAccessToken(): Promise<string | null> {
 }
 
 // Get or generate webhook verify token (Supabase settings preferred, env var fallback)
+import { verifyMetaWebhook } from '@/lib/meta-webhook-auth'
 import { getVerifyToken } from '@/lib/verify-token'
 
 async function getCalendarBookingSettings(): Promise<{
@@ -95,29 +95,6 @@ async function sendExternalWebhook(payload: Record<string, unknown>): Promise<vo
     console.warn('[Webhook] Falha ao enviar payload para webhook externo (best-effort):', e)
   } finally {
     clearTimeout(timeoutId)
-  }
-}
-
-function verifyMetaWebhookSignature(input: { request: NextRequest; rawBody: string }): boolean {
-  const appSecret = String(process.env.META_APP_SECRET || '').trim()
-  // Compatibility mode: if not configured, do not block (but once configured, enforce).
-  if (!appSecret) return true
-
-  const header =
-    input.request.headers.get('x-hub-signature-256') ||
-    input.request.headers.get('X-Hub-Signature-256') ||
-    ''
-
-  if (!header.startsWith('sha256=')) return false
-
-  const expected = `sha256=${createHmac('sha256', appSecret).update(input.rawBody, 'utf8').digest('hex')}`
-  try {
-    const a = Buffer.from(header)
-    const b = Buffer.from(expected)
-    if (a.length !== b.length) return false
-    return timingSafeEqual(a, b)
-  } catch {
-    return false
   }
 }
 
@@ -533,7 +510,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ status: 'ignored', error: 'Body inválido' }, { status: 400 })
   }
 
-  if (!verifyMetaWebhookSignature({ request, rawBody })) {
+  const auth = await verifyMetaWebhook(request.headers.get('x-hub-signature-256'), rawBody)
+  if (auth === 'unavailable') {
+    // 500 faz a Meta reenviar depois.
+    return NextResponse.json({ status: 'error' }, { status: 500 })
+  }
+  if (auth === 'rejected') {
     return NextResponse.json({ status: 'unauthorized' }, { status: 401 })
   }
 
