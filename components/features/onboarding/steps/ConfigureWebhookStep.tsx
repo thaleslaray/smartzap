@@ -1,5 +1,6 @@
 'use client';
 
+import { WebhookSignatureWarning } from '../../settings/WebhookSignatureWarning';
 import React, { useState, useEffect } from 'react';
 import {
   ArrowRight,
@@ -25,6 +26,7 @@ interface ConfigureWebhookStepProps {
 interface WebhookInfo {
   webhookUrl: string;
   webhookToken: string;
+  signatureVerification?: boolean;
 }
 
 type SubStep = 'configure' | 'subscribe';
@@ -52,6 +54,7 @@ export function ConfigureWebhookStep({
         setWebhookInfo({
           webhookUrl: data.webhookUrl,
           webhookToken: data.webhookToken,
+          signatureVerification: data.signatureVerification,
         });
       } catch (error) {
         toast.error('Erro ao carregar dados do webhook');
@@ -116,6 +119,7 @@ export function ConfigureWebhookStep({
 
         {/* Dados do Webhook - Sempre visíveis neste step */}
         <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 space-y-4">
+          <WebhookSignatureWarning show={webhookInfo?.signatureVerification === false} />
           <h4 className="font-medium text-emerald-200 flex items-center gap-2">
             <span className="text-lg">🔗</span>
             Copie estes dados para o Meta

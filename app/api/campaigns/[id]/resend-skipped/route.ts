@@ -1,3 +1,4 @@
+import { internalAuthHeaders } from '@/lib/internal-auth'
 import { NextResponse } from 'next/server'
 import { Client } from '@upstash/workflow'
 
@@ -673,7 +674,7 @@ export async function POST(_request: Request, { params }: Params) {
     if (isLocalhost) {
       const response = await fetchWithTimeout(`${baseUrl}/api/campaign/workflow`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...internalAuthHeaders() },
         body: JSON.stringify(workflowPayload),
         timeoutMs: 30000,
       })

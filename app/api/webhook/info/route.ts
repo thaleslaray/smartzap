@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { settingsDb } from '@/lib/supabase-db'
 
 import { getVerifyToken } from '@/lib/verify-token'
+import { hasMetaAppSecret } from '@/lib/meta-webhook-auth'
 
 export async function GET() {
   // Build webhook URL - prioritize Vercel Production URL
@@ -29,9 +30,12 @@ export async function GET() {
   // Stats are now tracked in Supabase (campaign_contacts table)
   // (Sem stats via cache)
 
+  const signatureVerification = await hasMetaAppSecret()
+
   return NextResponse.json({
     webhookUrl,
     webhookToken,
+    signatureVerification,
     stats: null, // Stats removed - use campaign details page instead
     debug: {
       vercelEnv,

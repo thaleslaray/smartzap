@@ -1,5 +1,6 @@
 'use client';
 
+import { WebhookSignatureWarning } from './WebhookSignatureWarning';
 import React, { useState } from 'react';
 import { Webhook, RefreshCw, ExternalLink, Copy, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -21,6 +22,7 @@ import { WebhookStatusIndicator } from './webhook/WebhookStatusIndicator';
 export interface WebhookConfigSectionProps {
   webhookUrl?: string;
   webhookToken?: string;
+  signatureVerification?: boolean;
   webhookStats?: WebhookStats | null;
   webhookPath?: string;
   webhookSubscription?: WebhookSubscription | null;
@@ -40,6 +42,7 @@ export interface WebhookConfigSectionProps {
 export function WebhookConfigSection({
   webhookUrl,
   webhookToken,
+  signatureVerification,
   webhookStats,
   webhookPath,
   webhookSubscription,
@@ -185,6 +188,8 @@ export function WebhookConfigSection({
           ) : undefined
         }
       />
+
+      <WebhookSignatureWarning show={signatureVerification === false} />
 
       {/* Indicador de Status */}
       <div className="mt-4">

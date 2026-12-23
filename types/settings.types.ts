@@ -164,6 +164,8 @@ export interface MetaAppConfig {
  * Webhook information and statistics.
  */
 export interface WebhookInfo {
+  /** false = sem App Secret: a assinatura da Meta não é conferida. */
+  signatureVerification?: boolean;
   /** Full webhook URL */
   webhookUrl: string;
   /** Webhook verification token */

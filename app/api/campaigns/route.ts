@@ -1,3 +1,4 @@
+import { internalAuthHeaders } from '@/lib/internal-auth'
 import { NextResponse } from 'next/server'
 import { campaignDb, campaignContactDb } from '@/lib/supabase-db'
 import { CreateCampaignSchema, validateBodyOrError } from '@/lib/api-validation'
@@ -191,7 +192,7 @@ export async function POST(request: Request) {
               })
               const resp = await fetchWithTimeout(`${baseUrl}/api/campaign/dispatch`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', ...internalAuthHeaders() },
                 body: JSON.stringify({
                   campaignId: campaign.id,
                   templateName: campaign.templateName,
