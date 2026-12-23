@@ -1,122 +1,53 @@
+<div align="center">
+
 # SmartZap
 
-> Automação de WhatsApp com IA integrada. Dispare campanhas, converse com clientes e deixe agentes de IA atenderem por você.
+**Campanhas e atendimento no WhatsApp, com agentes de IA, rodando na sua própria conta.**
 
----
+[![Next.js 16](https://img.shields.io/badge/Next.js-16-000000)](https://nextjs.org)
+[![Node](https://img.shields.io/badge/node-%E2%89%A520.9-339933)](https://nodejs.org)
+[![WhatsApp Cloud API](https://img.shields.io/badge/WhatsApp-Cloud%20API-25D366)](https://developers.facebook.com/docs/whatsapp/cloud-api)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)](LICENSE)
 
-## Índice
+<img src="docs/fluxo.svg" alt="Você usa o painel do SmartZap; ele guarda os dados no Supabase, põe os envios na fila do QStash e fala com o contato pela API oficial do WhatsApp" width="760">
 
-- [Sobre](#-sobre)
-- [O que você pode fazer](#-o-que-você-pode-fazer)
-- [Instalação Rápida](#-instalação-rápida)
-- [Primeiros Passos](#-primeiros-passos)
-- [Como Usar](#-como-usar)
-- [Configurações](#%EF%B8%8F-configurações)
-- [Problemas Comuns](#-problemas-comuns)
-- [FAQ](#faq)
-- [Suporte](#-suporte)
+</div>
 
----
+<details>
+<summary>Sumário</summary>
 
-## Sobre
+- [Por que usar](#por-que-usar)
+- [Aviso de risco](#aviso-de-risco)
+- [Instalação](#instalação)
+- [Uso](#uso)
+- [Segurança: quem entra onde](#segurança-quem-entra-onde)
+- [Como é testado](#como-é-testado)
+- [Problemas comuns](#problemas-comuns)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Limites conhecidos](#limites-conhecidos)
+- [Contribuindo](#contribuindo)
 
-**SmartZap** é uma plataforma completa de automação de WhatsApp que ajuda você a se comunicar com clientes de forma mais inteligente e produtiva.
+</details>
 
-### Por que escolher SmartZap?
+## Por que usar
 
-- **Instalação em minutos**: Deploy na Vercel + wizard que configura tudo
-- **Campanhas em massa**: Dispare mensagens para milhares de contatos com templates aprovados
-- **Inbox em tempo real**: Converse com clientes direto do navegador
-- **Agentes de IA**: Deixe a IA responder automaticamente com contexto personalizado
-- **Memória de conversas**: A IA lembra do histórico de cada cliente
-- **Funciona em qualquer lugar**: Instale como app (PWA) e receba notificações
+O SmartZap junta em um só painel o envio de campanhas, a caixa de entrada e os agentes de IA do seu WhatsApp. O banco, a fila e a hospedagem ficam em contas suas.
 
----
+- **Campanhas com conferência antes do envio**: escolha o template aprovado, rode o Precheck e acompanhe enviados, entregues e lidos.
+- **Inbox com IA**: responda à mão ou deixe um agente responder, com memória opcional pelo Mem0.
+- **Instalação por assistente na tela**: você faz o fork, publica na Vercel e o assistente cria o banco e as variáveis.
 
-## O que você pode fazer
+Também há gestão de contatos (importação por CSV, campos próprios, bloqueio de quem não quer receber), criação e sincronização de templates, formulários de captação por link público e notificações no celular (PWA).
 
-### Campanhas de WhatsApp
+## Aviso de risco
 
-- Dispare mensagens para toda sua base de contatos
-- Use templates aprovados pela Meta (marketing, utilidade, autenticação)
-- Acompanhe métricas em tempo real (enviados, entregues, lidos)
-- Pré-validação antes do disparo para evitar erros
-- Reenvio automático para contatos que falharam
+> [!WARNING]
+> Quem tem a senha mestra ou a chave de API manda mensagens em nome do seu número e vê seus contatos. Disparos fora das regras da Meta podem bloquear a conta do WhatsApp. Configure o **App Secret** da Meta: sem ele, o SmartZap não tem como confirmar que uma mensagem recebida veio mesmo da Meta.
 
-### Inbox (Chat em tempo real)
+## Instalação
 
-- Receba mensagens de clientes direto no navegador
-- Responda manualmente ou deixe a IA atender
-- Veja histórico completo de cada conversa
-- Notificações push quando chegam mensagens
-
-### Agentes de IA
-
-- Configure agentes com personalidade e instruções
-- A IA responde automaticamente às mensagens
-- Memória persistente: a IA lembra do contexto de cada cliente
-- Logs completos de todas as interações
-
-### Gestão de Contatos
-
-- Importe contatos via CSV
-- Campos personalizados para segmentação
-- Status de opt-in/opt-out automático
-- Validação de números no formato internacional
-
-### Templates do WhatsApp
-
-- Sincronize templates aprovados da sua conta Meta
-- Visualize preview antes de usar
-- Crie novos templates direto da plataforma
-
-### Lead Forms
-
-- Crie formulários de captura embeddáveis
-- Receba leads automaticamente na plataforma
-
----
-
-## Instalação Rápida
-
-> **Tempo estimado**: 15-20 minutos
->
-> **Método recomendado**: Fork → Vercel → Wizard
-
-Este guia vai te levar do zero até ter o SmartZap funcionando.
-
-### O que você vai fazer
-
-1. Fazer fork do repositório no GitHub
-2. Fazer deploy na Vercel
-3. Rodar o wizard de instalação
-4. Começar a usar!
-
-```mermaid
-flowchart LR
-    A[Fork no GitHub] --> B[Deploy na Vercel]
-    B --> C[Abrir /install]
-    C --> D[Wizard configura tudo]
-    D --> E[Pronto!]
-```
-
----
-
-### Pré-requisitos
-
-Antes de começar, você precisa de contas nestes serviços:
-
-| Serviço | Para quê | Link |
-|---------|----------|------|
-| **GitHub** | Código do projeto | [github.com](https://github.com/) |
-| **Vercel** | Hospedagem | [vercel.com](https://vercel.com/) |
-| **Supabase** | Banco de dados | [supabase.com](https://supabase.com/) |
-| **Upstash** | QStash (fila) + Redis (cache) | [upstash.com](https://upstash.com/) |
-| **Meta Business** | API do WhatsApp (depois) | [business.facebook.com](https://business.facebook.com/) |
-
-> **Dica**: Crie as contas antes de começar e deixe abertas em abas diferentes.
-
----
+> [!NOTE]
+> Precisa de contas no [GitHub](https://github.com/), [Vercel](https://vercel.com/), [Supabase](https://supabase.com/), [Upstash](https://upstash.com/) (QStash e Redis) e, depois, na [Meta Business](https://business.facebook.com/) para a API do WhatsApp. Reserve de 15 a 20 minutos.
 
 ### Passo 1: Fork no GitHub
 
@@ -126,8 +57,6 @@ Antes de começar, você precisa de contas nestes serviços:
 4. Aguarde o fork ser criado
 
 > **Pronto quando**: Você ver o repositório `smartzap` na sua conta do GitHub
-
----
 
 ### Passo 2: Deploy na Vercel
 
@@ -142,8 +71,6 @@ Antes de começar, você precisa de contas nestes serviços:
 6. Quando terminar, copie a URL do seu projeto (ex: `https://smartzap-abc123.vercel.app`)
 
 > **Pronto quando**: Você tiver uma URL funcionando
-
----
 
 ### Passo 3: Rodar o Wizard de Instalação
 
@@ -196,17 +123,21 @@ Antes de começar, você precisa de contas nestes serviços:
 
 4. **Pronto!**
 
-   Você será redirecionado para fazer login com email e senha.
+   Você será redirecionado para fazer login com a senha que criou.
 
 > **Pronto quando**: Você conseguir fazer login!
 
----
+### Instalação manual (na sua máquina)
 
-## Primeiros Passos
+1. Faça o clone do seu fork e rode `npm ci` (Node 20.9 ou mais novo).
+2. Crie o arquivo `.env.local` com `MASTER_PASSWORD`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` e `QSTASH_TOKEN`.
+3. Rode `npm run dev`.
+
+## Uso
 
 ### 1. Fazer login
 
-Acesse o sistema e faça login com o **email** e **senha** que você configurou no wizard.
+Acesse o sistema e faça login com a **senha** que você configurou no wizard.
 
 ### 2. Configurar WhatsApp
 
@@ -215,8 +146,9 @@ Acesse o sistema e faça login com o **email** e **senha** que você configurou 
    - Phone Number ID
    - Business Account ID
    - Access Token
+   - App Secret do app da Meta (é o que permite conferir se as mensagens vêm mesmo da Meta)
 3. Configure o **Webhook** no Meta Business Suite:
-   - URL: `https://seu-dominio.com/api/webhook`
+   - URL: `https://smartzap.example.com/api/webhook`
    - Verify Token: o mesmo que você configurou
 
 ### 3. Sincronizar templates
@@ -246,54 +178,17 @@ Acesse o sistema e faça login com o **email** e **senha** que você configurou 
 2. Peça para alguém enviar uma mensagem para seu número
 3. A mensagem aparecerá em tempo real!
 
----
+### Pedidos por um assistente (MCP)
 
-## Como Usar
+O SmartZap também atende pelo protocolo MCP, em `https://smartzap.example.com/api/mcp`, com a chave de API. Com o assistente conectado, dá para pedir:
 
-### Navegação Principal
+```text
+Liste minhas campanhas do SmartZap e diga quantas mensagens foram entregues na última.
+```
 
-O SmartZap tem estas áreas principais:
-
-- **Campanhas**: Criar e gerenciar disparos em massa
-- **Contatos**: Lista de contatos e importação
-- **Templates**: Templates do WhatsApp
-- **Inbox**: Chat em tempo real com clientes
-- **Configurações**: WhatsApp, IA, Integrações
-
-### Disparando uma Campanha
-
-1. Vá em **Campanhas** → **Nova Campanha**
-2. Dê um nome para a campanha
-3. Escolha o template que quer usar
-4. Selecione os contatos (pode filtrar por tags)
-5. Clique em **Precheck** para validar
-6. Se tudo estiver OK, clique em **Disparar**
-7. Acompanhe as métricas em tempo real
-
-### Usando o Inbox
-
-O Inbox mostra todas as conversas com clientes:
-
-1. Clique em uma conversa para ver o histórico
-2. Digite sua mensagem e envie
-3. Ou ative o **AI Agent** para responder automaticamente
-
-### Configurando AI Agents
-
-Para ter respostas automáticas:
-
-1. Vá em **Configurações → IA**
-2. Configure uma chave de API (Gemini, OpenAI ou Anthropic)
-3. Vá em **Agentes**
-4. Crie um agente com:
-   - Nome
-   - Instruções (prompt do sistema)
-   - Configurações de memória
-5. Ative o agente
-
----
-
-## Configurações
+```text
+Procure no SmartZap o contato +55 11 90000-0000 e mostre os dados dele.
+```
 
 ### WhatsApp
 
@@ -304,6 +199,7 @@ Você precisa de uma conta no Meta Business Suite com acesso à Cloud API.
 - **Business Account ID**: ID da conta business
 - **Access Token**: Token de acesso (permanente recomendado)
 - **Verify Token**: Token para verificação do webhook
+- **App Secret**: segredo do app da Meta, usado para conferir a assinatura das mensagens recebidas
 
 ### Inteligência Artificial
 
@@ -335,9 +231,32 @@ O SmartZap usa dois serviços do Upstash:
 
 > Ambos são configurados automaticamente pelo wizard.
 
----
+## Segurança: quem entra onde
 
-## Problemas Comuns
+| Caminho | O que o SmartZap exige |
+|---|---|
+| Painel e API | sessão válida (login) ou chave de API |
+| `/api/webhook` | token de verificação e assinatura da Meta |
+| `/api/flows/endpoint` | conteúdo criptografado e, com App Secret, assinatura da Meta |
+| `/api/campaign/dispatch` | assinatura do QStash, sessão ou chave de API |
+| `/api/campaign/workflow` | assinatura do QStash |
+| `/api/public/...` (formulários) e telas de login | nada: são públicos de propósito |
+| `/api/installer/...` | aberto só antes da instalação; depois, login ou chave de administrador |
+
+As chaves de assinatura do QStash são buscadas com o seu `QSTASH_TOKEN`. Não é preciso configurar nada.
+
+## Como é testado
+
+| Conferência | O que prova |
+|---|---|
+| `npm test -- --run` (Vitest) | regras de negócio, telas principais e a recusa de acesso sem sessão ou assinatura |
+| `npx tsc --noEmit` | os tipos fecham |
+| [Workflow de testes](.github/workflows/test.yml) | os dois itens acima a cada pull request para a `main` |
+
+## Problemas comuns
+
+<details>
+<summary>Ver problemas e soluções</summary>
 
 ### Não consigo fazer login
 
@@ -348,7 +267,7 @@ O SmartZap usa dois serviços do Upstash:
 **Solução:**
 - Verifique se completou a instalação via wizard
 - Confirme a senha que você configurou
-- Veja a seção [FAQ → Como resetar minha senha?](#como-resetar-minha-senha)
+- Veja a seção **Como resetar minha senha?**, no fim desta lista
 
 ### Mensagens não estão sendo enviadas
 
@@ -370,9 +289,10 @@ O SmartZap usa dois serviços do Upstash:
 - Webhook não configurado no Meta
 
 **Solução:**
-1. Verifique se a URL está correta: `https://seu-dominio.com/api/webhook`
+1. Verifique se a URL está correta: `https://smartzap.example.com/api/webhook`
 2. Confirme o verify token nas duas pontas
-3. Teste com: `curl "https://seu-dominio.com/api/webhook?hub.verify_token=SEU_TOKEN&hub.challenge=test&hub.mode=subscribe"`
+3. Se a Meta entrega e o SmartZap recusa (erro 401), confira o App Secret salvo
+4. Teste com: `curl "https://smartzap.example.com/api/webhook?hub.verify_token=SEU_TOKEN&hub.challenge=test&hub.mode=subscribe"`
 
 ### AI Agent não responde
 
@@ -409,9 +329,6 @@ O SmartZap usa dois serviços do Upstash:
 2. Aceite as permissões de notificação
 3. Em iOS, precisa adicionar à tela inicial primeiro
 
----
-
-## FAQ
 
 ### Como resetar minha senha?
 
@@ -429,85 +346,34 @@ A senha do SmartZap é a variável `MASTER_PASSWORD` no seu projeto Vercel.
 
 > **Importante:** coloque apenas texto simples no campo — sem aspas, sem hash, sem espaços extras.
 
----
+</details>
 
-## Suporte
+## Estrutura do repositório
 
-### Documentação
-
-- **[Guia de Configuração](docs/GUIA_CONFIGURACAO.md)**: Setup completo para produção
-- **[Inbox e AI Agents](docs/inbox-ai-agents.md)**: Chat e agentes de IA
-- **[Integração Mem0](docs/MEM0_INTEGRATION.md)**: Memória de conversas
-- **[Changelog](docs/changelog.md)**: Histórico de alterações
-
-### Contato
-
-- **Problemas**: Abra uma issue no GitHub
-- **Dúvidas**: Entre em contato com o mantenedor
-
----
-
-## Para Desenvolvedores
-
-> Esta seção é apenas para quem quer contribuir ou entender a arquitetura técnica.
-
-### Stack
-
-- **Frontend**: Next.js 16, React 19, Tailwind CSS v4, shadcn/ui
-- **Backend**: Next.js API Routes
-- **Banco**: Supabase (PostgreSQL + Realtime)
-- **Fila**: Upstash QStash
-- **IA**: Vercel AI SDK v6 + Mem0
-- **WhatsApp**: Meta Cloud API v24
-
-### Instalação Local
-
-```bash
-# 1. Clone o repositório
-git clone https://github.com/SEU-USUARIO/smartzap.git
-cd smartzap
-
-# 2. Instale dependências
-npm install
-
-# 3. Configure variáveis de ambiente
-cp .env.example .env.local
-# Preencha as variáveis
-
-# 4. Inicie o servidor
-npm run dev
+```text
+app/          páginas e rotas da API (Next.js)
+components/   telas e componentes
+hooks/        hooks do React
+lib/          regras, integrações e autenticação
+services/     acesso à API pelo navegador
+supabase/     migrations do banco
+proxy.ts      quem pode entrar em cada caminho
 ```
 
-### Scripts Disponíveis
+Stack: Next.js 16, React 19, Tailwind CSS v4, Supabase, Upstash QStash e Redis, Vercel AI SDK v6, Meta Cloud API v24. Mais detalhes para quem desenvolve em [CLAUDE.md](CLAUDE.md).
 
-```bash
-npm run dev              # Desenvolvimento
-npm run build            # Build de produção
-npm run lint             # Verificar código
-npm run test             # Rodar testes
-npm run test:e2e         # Testes E2E
-```
+## Limites conhecidos
 
-### Estrutura do Projeto
+- Sem App Secret, o webhook aceita eventos que tragam o ID da sua conta de WhatsApp Business, sem conferir assinatura. A tela de Ajustes avisa.
+- A tela de atendimento por link (`/atendimento?token=...`) só abre as conversas para quem também está logado.
+- As notificações do Google Agenda (`/api/integrations/google-calendar/webhook`) são recusadas, porque a rota exige login.
+- `npm run lint` acusa hoje um erro de configuração em `hooks/useRealtimeQuery.ts`.
+- No Node 26, parte dos testes que usam `localStorage` falha. No Node 22 todos passam.
 
-```
-smartzap/
-├── app/                 # Rotas Next.js (App Router)
-│   ├── (auth)/          # Páginas de auth (login, install)
-│   ├── (dashboard)/     # Páginas do dashboard
-│   └── api/             # API Routes
-├── components/          # Componentes React
-├── hooks/               # Hooks customizados
-├── lib/                 # Bibliotecas e utilitários
-├── services/            # Camada de acesso à API
-└── supabase/            # Migrations do banco
-```
+## Contribuindo
 
-Para mais detalhes técnicos, veja:
-- [CLAUDE.md](CLAUDE.md) - Guia para desenvolvedores/IA
+Veja [CONTRIBUTING.md](CONTRIBUTING.md). As mudanças estão no [CHANGELOG.md](CHANGELOG.md). Para avisar de uma falha de segurança, veja [SECURITY.md](SECURITY.md).
 
----
+## Licença
 
-**[⬆ Voltar ao topo](#smartzap)**
-
-Feito com ❤️ para comunicação mais inteligente
+[MIT](LICENSE), Thales Laray.

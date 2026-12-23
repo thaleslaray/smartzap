@@ -6,6 +6,20 @@ O formato é baseado em **[Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ## [Unreleased]
 
+### Segurança
+
+- A sessão agora é conferida no banco. Antes, qualquer cookie `smartzap_session` preenchido abria o painel e a API.
+- `/flows` e `/forms` deixaram de ser páginas públicas, e ações do servidor passaram a exigir login.
+- `/api/flows`, `/api/system`, `/api/health`, `/api/webhook/info`, `/api/webhook/validate` e `/api/auth/setup` passaram a exigir sessão ou chave de API.
+- `/api/campaign/dispatch` e `/api/campaign/workflow` conferem a assinatura do QStash.
+- O webhook e o endpoint de Flows conferem a assinatura da Meta com o App Secret salvo na tela ou em `META_APP_SECRET`. Sem App Secret, o webhook aceita só eventos da conta configurada e a tela avisa.
+
+**Ao atualizar:** quem monitora `/api/health` ou `/api/system` de fora precisa enviar o header `X-API-Key`. Se o App Secret salvo estiver errado, o webhook passa a recusar os eventos.
+
+### Changed
+
+- Next.js 16.5.3 e outras dependências atualizadas sem mudança de versão maior.
+
 ### Added
 
 #### WhatsApp Flows (MiniApps Dinâmicos)
