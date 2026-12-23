@@ -71,7 +71,6 @@ specs/
 # Docs
 # (Mantido versionado para distribuição/guia. Se precisar ignorar algo específico,
 # adicione padrões mais restritos aqui.)
-SECURITY.md
 metadata.json
 
 # Local-only maintenance scripts
@@ -126,7 +125,8 @@ research.md
 PRD-campaigns-new.md
 
 # Docs (dev-only, kept locally) - /docs/ ignora apenas na raiz
-/docs/
+/docs/*
+!/docs/fluxo.svg
 .env*.local
 
 # Audit reports e arquivos de teste local

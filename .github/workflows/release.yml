@@ -1,0 +1,52 @@
+# Release automática: ao subir a marca vX.Y.Z, confere a versão do package.json, roda o build
+# e cria a release com a seção da versão do CHANGELOG.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Versão da marca igual à do projeto
+        run: |
+          marca="${GITHUB_REF_NAME#v}"
+          versao="$(node -p "require('./package.json').version")"
+          if [ "$marca" != "$versao" ]; then
+            echo "::error::A marca $GITHUB_REF_NAME não bate com a versão do package.json ($versao)."
+            exit 1
+          fi
+
+      - name: Build
+        run: npm ci && npm run build
+
+      - name: Texto da versão (CHANGELOG)
+        run: |
+          mkdir -p dist
+          versao="${GITHUB_REF_NAME#v}"
+          awk -v v="$versao" '
+            /^## / { if (dentro) exit; if (index($0, "## " v " ") == 1 || $0 == "## " v || index($0, "## [" v "]") == 1) { dentro = 1; next } }
+            dentro { print }
+          ' CHANGELOG.md > dist/notas.md
+          if ! grep -q '[^[:space:]]' dist/notas.md; then
+            echo "::error::O CHANGELOG.md não tem a seção da versão $versao."
+            exit 1
+          fi
+
+      - name: Criar a release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          name: ${{ github.ref_name }}
+          body_path: dist/notas.md
